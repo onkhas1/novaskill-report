@@ -25,14 +25,38 @@
 
   const FUNNELS = {
     warm: {
-      note: "Из 100 тёплых контактов 64 начинают диалог, но до полной оплаты за 14 дней доходят только 7 (7%).",
+      tag: "Тёплые контакты",
+      rate: "7%",
+      comp: "в 6,1 раза ниже горячих (43%)",
+      note: "Из 100 тёплых контактов 64 начинают диалог, но до полной оплаты за 14 дней доходят только 7.",
       steps: [100, 64, 18, 7],
     },
     hot: {
-      note: "Из 100 горячих заявок до полной оплаты за 14 дней доходят 43 (43%). Потеря скорости первого ответа именно здесь бьёт по выручке сильнее всего.",
+      tag: "Горячие заявки",
+      rate: "43%",
+      comp: "в 6,1 раза выше тёплых (7%)",
+      note: "Из 100 горячих заявок до полной оплаты за 14 дней доходят 43. Потеря скорости первого ответа здесь напрямую режет выручку.",
       steps: [100, 82, 61, 43],
     },
   };
+
+  // Отрисовка 24-часовой гистограммы (18:30–22:30 = 64% потока)
+  const histogramEl = document.getElementById("hourly-histogram");
+  if (histogramEl) {
+    const hourlyWeights = [
+      8, 6, 5, 5, 6, 8,
+      12, 18, 24, 30, 34, 36,
+      38, 36, 35, 34, 36, 44,
+      86, 100, 96, 88, 56, 18
+    ];
+    hourlyWeights.forEach((w, hour) => {
+      const bar = document.createElement("div");
+      bar.className = "h-bar" + (hour >= 18 && hour <= 22 ? " is-prime" : "");
+      bar.style.height = `${w}%`;
+      bar.title = `${String(hour).padStart(2, "0")}:00`;
+      histogramEl.appendChild(bar);
+    });
+  }
 
   // Интерактив 1: Переключатель периода (кнопки и клик по столбцам графика)
   const periodButtons = document.querySelectorAll("[data-period]");
@@ -80,6 +104,9 @@
     const data = FUNNELS[key];
     if (!data) return;
 
+    document.getElementById("funnel-tag").textContent = data.tag;
+    document.getElementById("funnel-final-rate").textContent = data.rate;
+    document.getElementById("funnel-comp").textContent = data.comp;
     document.getElementById("funnel-note").textContent = data.note;
 
     data.steps.forEach((val, idx) => {
@@ -99,7 +126,7 @@
     btn.addEventListener("click", () => setFunnel(btn.dataset.funnel));
   });
 
-  // Интерактив 3: Симулятор собственного штата
+  // Интерактив 3: Симулятор собственного штата + шкала загрузки
   const REQUIRED_HOURS = 48;
   const NORM_HOURS = 7;
   const slider = document.getElementById("shift-slider");
@@ -120,28 +147,37 @@
     const hoursPerPerson = REQUIRED_HOURS / count;
     const utilization = Math.round((REQUIRED_HOURS / (count * NORM_HOURS)) * 100);
     const balanceHours = count * NORM_HOURS - REQUIRED_HOURS;
+    const meterPercent = Math.min(100, Math.round((utilization / 150) * 100));
 
     document.getElementById("sim-count-title").textContent = `${count} ${pluralManagers(count)} в смене`;
     document.getElementById("sim-hours").textContent = `${hoursPerPerson.toFixed(1).replace(".", ",")} ч/день`;
     document.getElementById("sim-util").textContent = `${utilization}%`;
+    document.getElementById("sim-util-label").textContent = `${utilization}%`;
     document.getElementById("sim-balance").textContent = balanceHours > 0 ? `+${balanceHours} ч` : `${balanceHours} ч`;
 
     const badge = document.getElementById("sim-status-badge");
+    const meterFill = document.getElementById("sim-meter-fill");
     const verdict = document.getElementById("sim-verdict");
 
+    meterFill.style.width = `${meterPercent}%`;
+
+    let statusKey = "balance";
     if (count <= 6) {
-      badge.dataset.status = "deficit";
+      statusKey = "deficit";
       badge.textContent = "Дефицит";
       verdict.textContent = `При ${count} менеджерах не хватает ${Math.abs(balanceHours)} ч полезной работы в день. Заявки снова уйдут в очередь, а вечерний поток потеряет скорость.`;
     } else if (count <= 8) {
-      badge.dataset.status = "balance";
+      statusKey = "balance";
       badge.textContent = "Баланс";
       verdict.textContent = `${count} человек в смене закрывают 48 часов работы с запасом +${balanceHours} ч. При 7 менеджерах сбой одного сотрудника сразу переводит смену в дефицит.`;
     } else {
-      badge.dataset.status = "reserve";
+      statusKey = "reserve";
       badge.textContent = "Резерв";
       verdict.textContent = `${count} человек в смене дают запас +${balanceHours} ч в день: команда держит SLA до 15 минут при отпусках, болезнях и вечернем наплыве 18:30–22:30.`;
     }
+
+    badge.dataset.status = statusKey;
+    meterFill.dataset.status = statusKey;
 
     presetButtons.forEach((btn) => {
       btn.classList.toggle("is-active", Number(btn.dataset.preset) === count);
@@ -155,7 +191,7 @@
     btn.addEventListener("click", () => updateSimulator(btn.dataset.preset));
   });
 
-  // Интерактив 4: Модальное окно рекомендации
+  // Интерактив 4: Executive-панель рекомендации
   const modal = document.getElementById("rec-modal");
   const openButtons = document.querySelectorAll("[data-open-recommendation]");
   const closeBtn = document.getElementById("close-rec-modal");
