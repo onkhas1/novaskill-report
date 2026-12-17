@@ -1,53 +1,40 @@
 (() => {
   const PERIODS = {
     june: {
-      badge: "Июнь 2026",
-      note: "Стартовый уровень начала лета",
       warm: 92,
       hot: 9,
-      warmDelta: "База для сравнения (100%)",
-      hotDelta: "База для сравнения (100%)",
-      ratio: "10,2",
-      share: "Доля горячих 9,8%",
+      warmDelta: "База для сравнения (июнь)",
+      hotDelta: "База для сравнения (июнь)",
+      ratioLine: "В среднем 1 горячая заявка на 10,2 тёплых контактов (доля горячих — 9,8%).",
     },
     july: {
-      badge: "Июль 2026",
-      note: "Рост потока на треть за месяц",
       warm: 127,
       hot: 14,
       warmDelta: "+38% к июню",
       hotDelta: "+56% к июню",
-      ratio: "9,1",
-      share: "Доля горячих 11,0%",
+      ratioLine: "В среднем 1 горячая заявка на 9,1 тёплых контактов (доля горячих — 11,0%).",
     },
     august: {
-      badge: "Август 2026",
-      note: "Максимум регулярного потока",
       warm: 176,
       hot: 18,
       warmDelta: "+91% к июню",
       hotDelta: "+100% к июню",
-      ratio: "9,8",
-      share: "Доля горячих 10,2%",
+      ratioLine: "В среднем 1 горячая заявка на 9,8 тёплых контактов (доля горячих — 10,2%).",
     },
   };
 
   const FUNNELS = {
     warm: {
-      badge: "Тёплые контакты",
-      note: "Из 100 тёплых контактов 64 доходят до диалога, но только 7 полностью оплачивают курс за 14 дней.",
+      note: "Из 100 тёплых контактов 64 начинают диалог, но до полной оплаты за 14 дней доходят только 7 (7%).",
       steps: [100, 64, 18, 7],
-      finalRate: "7%",
     },
     hot: {
-      badge: "Горячие заявки",
-      note: "Каждая вторая заявка доходит до оформления заказа, а 43 из 100 полностью оплачивают курс за 14 дней — в 6,1 раза выше тёплых.",
+      note: "Из 100 горячих заявок до полной оплаты за 14 дней доходят 43 (43%). Потеря скорости первого ответа именно здесь бьёт по выручке сильнее всего.",
       steps: [100, 82, 61, 43],
-      finalRate: "43%",
     },
   };
 
-  // Интерактив 1: Переключатель периода
+  // Интерактив 1: Переключатель периода (кнопки и клик по столбцам графика)
   const periodButtons = document.querySelectorAll("[data-period]");
   const chartGroups = document.querySelectorAll("[data-chart-period]");
 
@@ -55,14 +42,11 @@
     const data = PERIODS[key];
     if (!data) return;
 
-    document.getElementById("period-badge").textContent = data.badge;
-    document.getElementById("period-note").textContent = data.note;
     document.getElementById("kpi-warm").textContent = String(data.warm);
     document.getElementById("kpi-hot").textContent = String(data.hot);
     document.getElementById("kpi-warm-delta").textContent = data.warmDelta;
     document.getElementById("kpi-hot-delta").textContent = data.hotDelta;
-    document.getElementById("kpi-ratio").textContent = data.ratio;
-    document.getElementById("kpi-share").textContent = data.share;
+    document.getElementById("kpi-ratio-line").textContent = data.ratioLine;
 
     periodButtons.forEach((btn) => {
       const active = btn.dataset.period === key;
@@ -79,6 +63,16 @@
     btn.addEventListener("click", () => setPeriod(btn.dataset.period));
   });
 
+  chartGroups.forEach((group) => {
+    group.addEventListener("click", () => setPeriod(group.dataset.chartPeriod));
+    group.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setPeriod(group.dataset.chartPeriod);
+      }
+    });
+  });
+
   // Интерактив 2: Переключатель воронки
   const funnelButtons = document.querySelectorAll("[data-funnel]");
 
@@ -86,9 +80,7 @@
     const data = FUNNELS[key];
     if (!data) return;
 
-    document.getElementById("funnel-badge").textContent = data.badge;
     document.getElementById("funnel-note").textContent = data.note;
-    document.getElementById("funnel-final-rate").textContent = data.finalRate;
 
     data.steps.forEach((val, idx) => {
       const stepNum = idx + 1;
@@ -115,6 +107,12 @@
   const plusBtn = document.getElementById("shift-plus");
   const presetButtons = document.querySelectorAll("[data-preset]");
 
+  function pluralManagers(n) {
+    if (n === 1) return "менеджер";
+    if (n >= 2 && n <= 4) return "менеджера";
+    return "менеджеров";
+  }
+
   function updateSimulator(rawCount) {
     const count = Math.min(12, Math.max(4, Number(rawCount)));
     slider.value = String(count);
@@ -123,7 +121,7 @@
     const utilization = Math.round((REQUIRED_HOURS / (count * NORM_HOURS)) * 100);
     const balanceHours = count * NORM_HOURS - REQUIRED_HOURS;
 
-    document.getElementById("sim-count").textContent = `${count} чел.`;
+    document.getElementById("sim-count-title").textContent = `${count} ${pluralManagers(count)} в смене`;
     document.getElementById("sim-hours").textContent = `${hoursPerPerson.toFixed(1).replace(".", ",")} ч/день`;
     document.getElementById("sim-util").textContent = `${utilization}%`;
     document.getElementById("sim-balance").textContent = balanceHours > 0 ? `+${balanceHours} ч` : `${balanceHours} ч`;
@@ -134,15 +132,15 @@
     if (count <= 6) {
       badge.dataset.status = "deficit";
       badge.textContent = "Дефицит";
-      verdict.textContent = `При ${count} менеджерах в смене команде не хватает ${Math.abs(balanceHours)} ч полезной работы в день. Заявки снова уйдут в очередь, а вечерние обращения потеряют скорость.`;
+      verdict.textContent = `При ${count} менеджерах не хватает ${Math.abs(balanceHours)} ч полезной работы в день. Заявки снова уйдут в очередь, а вечерний поток потеряет скорость.`;
     } else if (count <= 8) {
       badge.dataset.status = "balance";
       badge.textContent = "Баланс";
-      verdict.textContent = `${count} человек в смене закрывают 48 часов полезной работы с запасом +${balanceHours} ч. При 7 менеджерах сбой одного сотрудника сразу переводит смену в дефицит.`;
+      verdict.textContent = `${count} человек в смене закрывают 48 часов работы с запасом +${balanceHours} ч. При 7 менеджерах сбой одного сотрудника сразу переводит смену в дефицит.`;
     } else {
       badge.dataset.status = "reserve";
       badge.textContent = "Резерв";
-      verdict.textContent = `${count} человек в смене дают запас +${balanceHours} ч в день: команда держит SLA до 15 минут даже при отпусках, болезнях и наплыве заявок в 18:30–22:30.`;
+      verdict.textContent = `${count} человек в смене дают запас +${balanceHours} ч в день: команда держит SLA до 15 минут при отпусках, болезнях и вечернем наплыве 18:30–22:30.`;
     }
 
     presetButtons.forEach((btn) => {
@@ -196,7 +194,7 @@
     }
   });
 
-  // Инициализация стартового состояния
+  // Стартовое состояние
   setPeriod("august");
   setFunnel("hot");
   updateSimulator(7);
