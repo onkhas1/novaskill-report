@@ -39,7 +39,7 @@
             За лето поток вырос почти вдвое, а 64% обращений падают с 18:30 до 22:30. Пока подрядчик отвечает в среднем через 8 ч 40 мин, компания теряет самые дорогие заявки с конверсией 43%.
           </p>
           <div class="hero__actions">
-            <button type="button" class="btn btn--accent" id="open-rec-hero" data-open-recommendation>
+            <button type="button" class="btn btn--accent" id="open-rec-hero" data-open-recommendation aria-expanded="false" aria-controls="rec-panel">
               Показать рекомендацию
             </button>
             <a href="#simulator" class="btn btn--ghost">К симулятору штата</a>
@@ -364,11 +364,45 @@
         <div class="cta-banner">
           <div>
             <div class="cta-banner__title">Готовый план перехода для коммерческого директора</div>
-            <div class="cta-banner__sub">Сравнение «сейчас → после» и дорожная карта запуска за 8 недель.</div>
+            <div class="cta-banner__sub">Сравнение показателей и поэтапный запуск за 8 недель.</div>
           </div>
-          <button type="button" class="btn btn--accent" id="open-rec-bottom" data-open-recommendation>
+          <button type="button" class="btn btn--accent" id="open-rec-bottom" data-toggle-recommendation aria-expanded="false" aria-controls="rec-panel">
             Показать рекомендацию
           </button>
+        </div>
+
+        <div class="rec-panel" id="rec-panel" hidden>
+          <div class="rec-panel__head">
+            <div>
+              <div class="rec-panel__kicker">Управленческое решение</div>
+              <h3 class="rec-panel__title">Переходить на собственный отдел продаж поэтапно за 8 недель</h3>
+            </div>
+            <button type="button" class="rec-panel__close" id="close-rec-panel" aria-label="Скрыть рекомендацию">Скрыть</button>
+          </div>
+
+          <div class="rec-panel__metrics">
+            <span>Первый ответ: <strong>8 ч 40 мин → ≤ 15 мин</strong></span>
+            <span>Доля автоответа: <strong>65% → &lt; 15%</strong></span>
+            <span>Целевой штат: <strong>10–12 чел. при 5/2 (7 в смене)</strong></span>
+          </div>
+
+          <div class="rec-panel__cols">
+            <div class="rec-stage">
+              <div class="rec-stage__period">Недели 1–4</div>
+              <div class="rec-stage__title">Забрать горячие заявки и вечер 18:30–22:30</div>
+              <p class="rec-stage__desc">Вывести 5–6 своих менеджеров в вечернее окно с SLA до 15 минут. Аутсорс временно продолжает дожимать тёплые контакты.</p>
+            </div>
+            <div class="rec-stage">
+              <div class="rec-stage__period">Недели 5–8</div>
+              <div class="rec-stage__title">Выйти на 10–12 человек в штате 5/2</div>
+              <p class="rec-stage__desc">Обеспечить 7 человек в каждой ежедневной смене (48 полезных часов в день) и ~20% резерва на отпуска и болезни.</p>
+            </div>
+            <div class="rec-stage">
+              <div class="rec-stage__period">Дни запусков</div>
+              <div class="rec-stage__title">Буфер на пики 420–690 контактов</div>
+              <p class="rec-stage__desc">На 2-дневные вебинарные запуски подключать аутсорс по часовой ставке или заранее обученный пул подменных менеджеров.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -380,76 +414,6 @@
       <span>Тестовое задание LENIVINS.AI</span>
     </div>
   </footer>
-
-  <!-- Executive-панель рекомендации (Интерактив №4) -->
-  <div class="drawer-backdrop" id="rec-modal" hidden>
-    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div class="drawer__head">
-        <div>
-          <div class="drawer__kicker">Управленческое решение</div>
-          <h3 id="modal-title" class="drawer__title">Переходить на свой отдел поэтапно за 8 недель</h3>
-        </div>
-        <button type="button" class="drawer__close" id="close-rec-modal" aria-label="Закрыть панель">✕</button>
-      </div>
-
-      <div class="compare-grid">
-        <div class="compare-box">
-          <div class="compare-box__label">Первый ответ</div>
-          <div class="compare-box__flow">
-            <span class="compare-box__old">8 ч 40 мин</span>
-            <span aria-hidden="true">→</span>
-            <strong class="compare-box__new">≤ 15 мин</strong>
-          </div>
-        </div>
-        <div class="compare-box">
-          <div class="compare-box__label">Доля автоответа</div>
-          <div class="compare-box__flow">
-            <span class="compare-box__old">65%</span>
-            <span aria-hidden="true">→</span>
-            <strong class="compare-box__new">&lt; 15%</strong>
-          </div>
-        </div>
-        <div class="compare-box">
-          <div class="compare-box__label">Команда</div>
-          <div class="compare-box__flow">
-            <span class="compare-box__old">9,2 аутсорс</span>
-            <span aria-hidden="true">→</span>
-            <strong class="compare-box__new">7 в смене (10–12 в 5/2)</strong>
-          </div>
-        </div>
-      </div>
-
-      <div class="timeline">
-        <div class="timeline-step">
-          <div class="timeline-step__marker timeline-step__marker--hot">1</div>
-          <div class="timeline-step__body">
-            <div class="timeline-step__title">Недели 1–4 · Забрать горячие заявки и вечер 18:30–22:30</div>
-            <p class="timeline-step__desc">Вывести 5–6 своих менеджеров в вечернее окно с SLA до 15 минут. Аутсорс временно продолжает дожимать тёплые контакты.</p>
-          </div>
-        </div>
-
-        <div class="timeline-step">
-          <div class="timeline-step__marker timeline-step__marker--ok">2</div>
-          <div class="timeline-step__body">
-            <div class="timeline-step__title">Недели 5–8 · Выйти на 10–12 человек в штате 5/2</div>
-            <p class="timeline-step__desc">Обеспечить 7 человек в каждой ежедневной смене (48 полезных часов в день) плюс ~20% резерва на отпуска и болезни.</p>
-          </div>
-        </div>
-
-        <div class="timeline-step">
-          <div class="timeline-step__marker timeline-step__marker--info">3</div>
-          <div class="timeline-step__body">
-            <div class="timeline-step__title">Дни вебинарных запусков · Буфер на пики 420–690 контактов</div>
-            <p class="timeline-step__desc">На 2-дневные запуски подключать аутсорс по часовой ставке или заранее обученный пул подменных менеджеров.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="drawer__foot">
-        <button type="button" class="btn btn--accent" id="confirm-rec-modal">Понятно, закрыть</button>
-      </div>
-    </div>
-  </div>
 
   <script src="app.js"></script>
 </body>

@@ -191,43 +191,34 @@
     btn.addEventListener("click", () => updateSimulator(btn.dataset.preset));
   });
 
-  // Интерактив 4: Executive-панель рекомендации
-  const modal = document.getElementById("rec-modal");
-  const openButtons = document.querySelectorAll("[data-open-recommendation]");
-  const closeBtn = document.getElementById("close-rec-modal");
-  const confirmBtn = document.getElementById("confirm-rec-modal");
-  let lastTrigger = null;
+  // Интерактив 4: Раскрывающийся блок рекомендации
+  const recPanel = document.getElementById("rec-panel");
+  const openHeroBtn = document.getElementById("open-rec-hero");
+  const toggleBottomBtn = document.getElementById("open-rec-bottom");
+  const closePanelBtn = document.getElementById("close-rec-panel");
 
-  function openModal(trigger) {
-    lastTrigger = trigger || null;
-    modal.hidden = false;
-    closeBtn.focus();
-  }
+  function setRecommendationOpen(open, scrollToPanel) {
+    recPanel.hidden = !open;
+    openHeroBtn.setAttribute("aria-expanded", String(open));
+    toggleBottomBtn.setAttribute("aria-expanded", String(open));
+    toggleBottomBtn.textContent = open ? "Скрыть рекомендацию" : "Показать рекомендацию";
 
-  function closeModal() {
-    modal.hidden = true;
-    if (lastTrigger && typeof lastTrigger.focus === "function") {
-      lastTrigger.focus();
+    if (open && scrollToPanel) {
+      recPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }
 
-  openButtons.forEach((btn) => {
-    btn.addEventListener("click", () => openModal(btn));
+  openHeroBtn.addEventListener("click", () => {
+    setRecommendationOpen(true, true);
   });
 
-  closeBtn.addEventListener("click", closeModal);
-  confirmBtn.addEventListener("click", closeModal);
-
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) {
-      closeModal();
-    }
+  toggleBottomBtn.addEventListener("click", () => {
+    const willOpen = recPanel.hidden;
+    setRecommendationOpen(willOpen, willOpen);
   });
 
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !modal.hidden) {
-      closeModal();
-    }
+  closePanelBtn.addEventListener("click", () => {
+    setRecommendationOpen(false, false);
   });
 
   // Стартовое состояние
